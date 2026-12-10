@@ -285,10 +285,10 @@ export default function HomePage() {
 
         {/* Categories Tab Navigation */}
         <div className="bg-slate-900 border-t border-slate-800">
-          <div className="max-w-7xl mx-auto px-4 flex items-center py-2 space-x-2 overflow-x-auto no-scrollbar">
+          <div className="max-w-7xl mx-auto px-2 sm:px-3 flex items-center md:justify-center md:flex-wrap gap-1 py-2 overflow-x-auto md:overflow-visible no-scrollbar">
             <button
               onClick={() => handleViewChange('home')}
-              className={`px-4 py-2 rounded-full text-xs sm:text-sm font-semibold transition-all whitespace-nowrap active:scale-95 ${
+              className={`px-2.5 py-1.5 rounded-full text-xs font-semibold transition-all whitespace-nowrap shrink-0 active:scale-95 ${
                 currentView === 'home'
                   ? 'bg-blue-600 text-white shadow-md shadow-blue-500/30'
                   : 'text-slate-300 hover:bg-slate-800 hover:text-white'
@@ -302,7 +302,7 @@ export default function HomePage() {
                 <button
                   key={cat.id}
                   onClick={() => handleViewChange(cat.id)}
-                  className={`px-4 py-2 rounded-full text-xs sm:text-sm font-semibold transition-all whitespace-nowrap active:scale-95 ${
+                  className={`px-2.5 py-1.5 rounded-full text-xs font-semibold transition-all whitespace-nowrap shrink-0 active:scale-95 ${
                     isActive
                       ? 'bg-blue-600 text-white shadow-md shadow-blue-500/30'
                       : 'text-slate-300 hover:bg-slate-800 hover:text-white'
