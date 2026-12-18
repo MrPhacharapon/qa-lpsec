@@ -178,6 +178,25 @@ function DocumentCover({
   );
 }
 
+async function fetchAppData(signal?: AbortSignal): Promise<AppPayload> {
+  try {
+    const res = await fetch('/api/data', { cache: 'no-store', signal });
+    if (!res.ok) throw new Error(`HTTP Error ${res.status}`);
+    return await res.json();
+  } catch (err: unknown) {
+    const errMsg = err instanceof Error ? err.message : 'เกิดข้อผิดพลาดในการโหลดข้อมูล';
+    return {
+      status: 'error',
+      timestamp: Date.now(),
+      categories: [],
+      tabData: {},
+      availableYears: [],
+      totalDocuments: 0,
+      message: errMsg,
+    };
+  }
+}
+
 export default function HomePage() {
   const [data, setData] = useState<AppPayload | null>(null);
   const [loading, setLoading] = useState(true);
@@ -185,25 +204,11 @@ export default function HomePage() {
   const [currentView, setCurrentView] = useState('home');
   const [showDebug, setShowDebug] = useState(false);
 
-  // Fetch data from Next.js Edge API Route
+  // Fetch data from Next.js Edge API Route.
   const loadData = async (isManualRefresh = false) => {
     if (isManualRefresh) setRefreshing(true);
     try {
-      const res = await fetch('/api/data', { cache: 'no-store' });
-      if (!res.ok) throw new Error(`HTTP Error ${res.status}`);
-      const payload: AppPayload = await res.json();
-      setData(payload);
-    } catch (err: unknown) {
-      const errMsg = err instanceof Error ? err.message : 'เกิดข้อผิดพลาดในการโหลดข้อมูล';
-      setData({
-        status: 'error',
-        timestamp: Date.now(),
-        categories: [],
-        tabData: {},
-        availableYears: [],
-        totalDocuments: 0,
-        message: errMsg,
-      });
+      setData(await fetchAppData());
     } finally {
       setLoading(false);
       setRefreshing(false);
@@ -211,9 +216,14 @@ export default function HomePage() {
   };
 
   useEffect(() => {
-    loadData();
+    const controller = new AbortController();
+    void fetchAppData(controller.signal).then(payload => {
+      if (controller.signal.aborted) return;
+      setData(payload);
+      setLoading(false);
+    });
+    return () => controller.abort();
   }, []);
-
   // Reset scroll when changing views
   const handleViewChange = (viewId: string) => {
     setCurrentView(viewId);
